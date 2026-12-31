@@ -128,6 +128,28 @@ def fact_tool_scripts(root):
     return len([f for f in os.listdir(d) if f.endswith('.py')])
 
 
+def fact_doctor_checks(root):
+    """静态读取 doctor.main 的初始检查列表，不执行体检，也不计入 --live 追加项。"""
+    src = _read(os.path.join(_skill_dir(root), 'tools', 'doctor.py'))
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+    for fn in tree.body:
+        if not isinstance(fn, ast.FunctionDef) or fn.name != 'main':
+            continue
+        for stmt in fn.body:
+            if not isinstance(stmt, ast.Assign):
+                continue
+            if not any(isinstance(t, ast.Name) and t.id == 'rows' for t in stmt.targets):
+                continue
+            if isinstance(stmt.value, ast.List) and not any(
+                    isinstance(item, ast.Starred) for item in stmt.value.elts):
+                return len(stmt.value.elts)
+            return None
+    return None
+
+
 def fact_hard_gates(root):
     """ship.py 的 GATES 名册长度 —— 硬闸门数的唯一事实源。"""
     src = _read(os.path.join(_skill_dir(root), 'tools', 'ship.py'))
@@ -552,6 +574,13 @@ RULES = [
         'pattern': re.compile(r'(\d+)\s*个(?:命令行)?工具'),
         'facts': {'tools/*.py 文件数': fact_tool_scripts},
         'skip_if': _UPSTREAM,
+    },
+    {
+        'name': '环境体检默认检查数',
+        'files': ['README.md', 'verified-travel-planner/tools/mcp_server.py'],
+        'pattern': re.compile(r'环境体检[：:][^0-9\n]{0,32}(\d+)\s*项检查'
+                              r'|^\s*(?:默认\s*)?(\d+)\s*项检查[：:]\s*Python 解释器'),
+        'facts': {'doctor.py 的默认检查数': fact_doctor_checks},
     },
     {
         # 「N 道闸门」曾在「六道→七道」之间漂了 11 处没被发现，就因为这个数

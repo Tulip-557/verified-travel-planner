@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""validate_skill「测试用例数」规则的锚词覆盖面 —— 防同类漂移第三次漏网。
+"""validate_skill「测试用例数」与「环境体检默认检查数」规则的锚词覆盖面。
 
 复盘原文（.workbuddy/memory/2026-10-03.md）：
 
@@ -26,6 +26,7 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 _SKILL_ROOT = Path(__file__).resolve().parents[1]
 _ROOT = _SKILL_ROOT.parent
@@ -113,6 +114,30 @@ class TestTestCountAnchors(unittest.TestCase):
             with self.subTest(text=line):
                 self.assertIsNone(
                     rule['pattern'].search(line), '无关行被误匹配：%s' % line)
+
+
+class TestDoctorChecks(unittest.TestCase):
+    def test_default_count_excludes_live_check(self):
+        src = """
+def main():
+    rows = [check_a(), check_b()]
+    if live:
+        rows.append(check_c())
+"""
+        with patch.object(_validate_skill, '_read', return_value=src):
+            self.assertEqual(_validate_skill.fact_doctor_checks(''), 2)
+
+    def test_check_count_anchors(self):
+        rule = next(r for r in _validate_skill.RULES if r['name'] == '环境体检默认检查数')
+        for line in ('# 3) 环境体检：17 项检查，核心项全 READY 才算可用',
+                     '默认 17 项检查：Python 解释器 / 时区数据库 / 检查引擎符号',
+                     '17 项检查：Python 解释器 / 时区数据库 / 检查引擎符号',
+                     '环境体检：解释器/时区库/引擎/高德 key/随包资产 17 项检查'):
+            with self.subTest(line=line):
+                match = rule['pattern'].search(line)
+                self.assertIsNotNone(match)
+                self.assertEqual(_validate_skill._first_group(match), 17)
+        self.assertIsNone(rule['pattern'].search('17 项检查：路书交付自查'))
 
 
 if __name__ == '__main__':
