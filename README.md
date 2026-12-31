@@ -89,8 +89,8 @@ python verified-travel-planner/tools/doctor.py
 
 | 闸门 | 拦什么 |
 |---|---|
-| `unittest` | 162 条机器断言：闸门自身的输入、退避、比对行为回归 |
-| `validate_skill` | 自指校验：文档声称的能力与代码事实是否一致（19 条规则） |
+| `unittest` | 164 条机器断言：闸门自身的输入、退避、比对行为回归 |
+| `validate_skill` | 自指校验：文档声称的能力与代码事实是否一致（20 条规则 / 86 处断言） |
 | `consistency` | 版式一致性：有人手改 HTML、漏了导航、留了占位符 |
 | `source_audit` | 证据标注纪律（8 条规则）：时戳、双源、死线、出路、来源闭环 |
 | `compact_check` | 精简版质量：双档覆盖、约束数字不丢、证据不降级 |
@@ -123,7 +123,7 @@ python verified-travel-planner/tools/ship.py     # 全绿才算可交付；有�
 
 > 这套闸门是**给自己用的**：开发过程中它抓出过「门票标了够不着的等级」
 > 「精简版把末班车时间压没了」「evaluate 喂错文件层级拿到假的满分」等真问题，
-> 每一条都固化成了断言（`tests/` 162 条）。
+> 每一条都固化成了断言（`tests/` 164 条）。
 
 ### 3️⃣ 双版本交付 + 单文件可开
 
@@ -297,8 +297,8 @@ python verified-travel-planner/tools/travel_planner.py preflight           # 实
 python verified-travel-planner/tools/doctor.py
 ```
 
-8 项检查：Python 解释器 / 时区数据库 / 检查引擎符号 / 高德 key / 随包资产 / 第三方依赖 /
-平台绑定项 / 机器级私有状态。核心项全 `READY` 才算环境可用。
+默认 8 项检查：Python 解释器 / 时区数据库 / 检查引擎符号 / 高德 key / 随包资产 / 第三方依赖 /
+平台绑定项 / 机器级私有状态。`--live` 会额外实测高德连通性。核心项全 `READY` 才算环境可用。
 
 ### 统一 CLI（14 个命令，先看 `--help`）
 
@@ -397,7 +397,7 @@ verified-travel-planner/
 ├── tools/                      ← 30 个命令行工具（统一 CLI + 九道闸门 + ship.py 一键回归）
 ├── references/                 ← 渐进加载的参考文档（用到才读）
 ├── assets/                     ← 基准骨架 + 事实源模板
-└── tests/                      ← 162 条断言（标准库 unittest）
+└── tests/                      ← 164 条断言（标准库 unittest）
 ```
 
 ---
